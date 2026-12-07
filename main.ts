@@ -12,7 +12,7 @@
 // in November; 29 Oct Binance hack ($6.3bn affected); stablecoin supply
 // ~$278bn.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const ENTRY =
   "Bitcoin trades near $47,000 on 7 Dec, up ~7% in 24 hours after a weekend flush to $40,953, its lowest since January 2024. " +
@@ -30,6 +30,13 @@ if (chars < 1 || chars > 800) {
   throw new Error(`entry is ${chars} characters, outside the 1-800 gate`);
 }
 
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", ENTRY, "utf8");
-console.log(`wrote /output/entry.txt (${chars} characters)`);
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+mkdirSync(outputDir, { recursive: true });
+writeFileSync(`${outputDir}/entry.txt`, ENTRY, "utf8");
+
+// Read-back verification: the written file must match ENTRY exactly.
+const written = readFileSync(`${outputDir}/entry.txt`, "utf8");
+if (written !== ENTRY) {
+  throw new Error("entry.txt read-back does not match ENTRY");
+}
+console.log(`wrote ${outputDir}/entry.txt (${chars} characters)`);
